@@ -1,16 +1,19 @@
 import React, { useMemo, useState } from 'react';
 import {
-  Camera,
+  Bell,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
-  Droplets,
+  Flame,
+  Menu,
   Pencil,
   Plus,
+  Trash2,
 } from 'lucide-react';
 import { useNutrition } from '../context/NutritionContext.tsx';
-import { formatDateKey, getGreetingForHour } from '../shared/nutritionEngine.ts';
+import { formatDateKey } from '../shared/nutritionEngine.ts';
 import type { MealEntry, MealType } from '../shared/types.ts';
-import { CalorieRing } from './CalorieRing.tsx';
+import { CalorieArcGauge } from './CalorieArcGauge.tsx';
 import { EditMealModal } from './EditMealModal.tsx';
 import { FoodImage } from './FoodImage.tsx';
 
@@ -18,54 +21,45 @@ interface HomeDashboardProps {
   onOpenScanner: () => void;
   onOpenSearch: (mealType?: MealType) => void;
   onOpenDiary: () => void;
+  onOpenMenu: () => void;
+  onOpenMobileTransfer: () => void;
 }
 
-const MEAL_SECTIONS: Array<{ key: MealType; label: string; hint: string }> = [
-  { key: 'breakfast', label: 'Breakfast', hint: 'Morning fuel' },
-  { key: 'lunch', label: 'Lunch', hint: 'Midday nourishment' },
-  { key: 'dinner', label: 'Dinner', hint: 'Evening balance' },
-  { key: 'snacks', label: 'Snacks', hint: 'Between meals' },
-];
+const DEFAULT_MEAL_TIMES: Record<MealType, string> = {
+  breakfast: '11:30 am',
+  lunch: '02:30 pm',
+  dinner: '08:15 pm',
+  snacks: '05:00 pm',
+};
 
 export function HomeDashboard({
   onOpenScanner,
   onOpenSearch,
   onOpenDiary,
+  onOpenMenu,
+  onOpenMobileTransfer,
 }: HomeDashboardProps) {
   const {
     profile,
     meals,
-    dailyMetrics,
     selectedDateKey,
     setSelectedDateKey,
     updateMeal,
     deleteMeal,
-    updateWaterOrWeight,
-    isDemoMode,
-    signIn,
   } = useNutrition();
 
   const [editingMeal, setEditingMeal] = useState<MealEntry | null>(null);
+  const [showDatePicker, setShowDatePicker] = useState(false);
 
   const dayMeals = useMemo(
     () => meals.filter((m) => m.dateKey === selectedDateKey),
     [meals, selectedDateKey],
   );
 
-  const totals = useMemo(() => {
-    return dayMeals.reduce(
-      (acc, m) => ({
-        calories: acc.calories + (m.calories || 0),
-        protein: Number((acc.protein + (m.protein || 0)).toFixed(1)),
-        carbs: Number((acc.carbs + (m.carbs || 0)).toFixed(1)),
-        fat: Number((acc.fat + (m.fat || 0)).toFixed(1)),
-        fiber: Number((acc.fiber + (m.fiber || 0)).toFixed(1)),
-      }),
-      { calories: 0, protein: 0, carbs: 0, fat: 0, fiber: 0 },
-    );
-  }, [dayMeals]);
-
-  const waterMl = dailyMetrics[selectedDateKey]?.waterMl ?? 0;
+  const totalCalories = useMemo(
+    () => dayMeals.reduce((acc, m) => acc + (m.calories || 0), 0),
+    [dayMeals],
+  );
 
   const shiftDate = (delta: number) => {
     const [y, m, d] = selectedDateKey.split('-').map(Number);
@@ -74,303 +68,222 @@ export function HomeDashboard({
     setSelectedDateKey(formatDateKey(dt));
   };
 
-  const formattedDate = useMemo(() => {
+  const formattedDateLabel = useMemo(() => {
     const [y, m, d] = selectedDateKey.split('-').map(Number);
     const dt = new Date(y, m - 1, d);
-    const today = formatDateKey(new Date());
-    const prefix = selectedDateKey === today ? 'Today · ' : '';
-    return (
-      prefix +
-      dt.toLocaleDateString('en-IN', {
-        weekday: 'short',
-        day: 'numeric',
-        month: 'long',
-      })
-    );
+    return dt.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); // e.g. "20 Aug"
   }, [selectedDateKey]);
 
-  const greeting = getGreetingForHour();
-  const firstName = profile.displayName.split(' ')[0] || 'Friend';
-
   return (
-    <div className="space-y-6 pb-8">
-      {/* Greeting + Date Switcher */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-          <p className="text-xs font-medium text-[#9A9288]">{formattedDate}</p>
-          <h1 className="font-serif text-3xl sm:text-4xl font-medium text-[#1C1917] tracking-tight mt-1">
-            {greeting}, {firstName}
-          </h1>
-        </div>
+    <div className="space-y-5 pb-24">
+      {/* Top Header Bar matching Video (Hamburger, Dashboard dropdown, Notification Bell) */}
+      <div className="flex items-center justify-between pt-1 pb-1">
+        {/* Left: Hamburger menu */}
+        <button
+          type="button"
+          onClick={onOpenMenu}
+          aria-label="Open navigation menu"
+          className="w-10 h-10 rounded-full bg-white shadow-xs border border-black/[0.06] flex items-center justify-center text-[#18181B] hover:bg-[#F2ECE3] active:scale-95 transition-all"
+        >
+          <Menu className="w-5 h-5" />
+        </button>
 
-        <div className="flex items-center gap-2 self-start sm:self-auto">
-          <div className="inline-flex items-center bg-[#F2ECE3] rounded-xl p-1">
-            <button
-              type="button"
-              onClick={() => shiftDate(-1)}
-              aria-label="Previous day"
-              className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg hover:bg-white/80 text-[#6B655E] transition-colors"
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-            <button
-              type="button"
-              onClick={() => setSelectedDateKey(formatDateKey(new Date()))}
-              className="px-3 py-1.5 text-xs font-medium text-[#1C1917] whitespace-nowrap"
-            >
-              Today
-            </button>
-            <button
-              type="button"
-              onClick={() => shiftDate(1)}
-              aria-label="Next day"
-              className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg hover:bg-white/80 text-[#6B655E] transition-colors"
-            >
-              <ChevronRight className="w-4 h-4" />
-            </button>
-          </div>
-
+        {/* Center: Dashboard with dropdown chevron */}
+        <div className="relative">
           <button
             type="button"
-            onClick={onOpenScanner}
-            className="min-h-[44px] px-4 py-2 rounded-xl bg-[#E69A76] hover:bg-[#D27E58] text-white text-sm font-medium inline-flex items-center gap-2 transition-colors whitespace-nowrap shrink-0 shadow-xs"
+            onClick={() => setShowDatePicker(!showDatePicker)}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full hover:bg-black/[0.04] transition-colors"
           >
-            <Camera className="w-4 h-4" />
-            Scan meal
+            <h1 className="text-lg font-bold text-[#18181B] tracking-tight">
+              Dashboard
+            </h1>
+            <ChevronDown className="w-4 h-4 text-[#8E877F]" />
           </button>
-        </div>
-      </div>
 
-      {isDemoMode && (
-        <div className="bg-[#F9EAE1] rounded-2xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <p className="text-xs text-[#5A4235] leading-relaxed">
-            Exploring with sample Indian meals. Sign in with Google to save your personal diary and sync across devices.
-          </p>
-          <button
-            type="button"
-            onClick={signIn}
-            className="self-start sm:self-auto min-h-[38px] px-4 py-1.5 rounded-xl bg-[#1C1917] text-white text-xs font-medium whitespace-nowrap shrink-0 hover:bg-black transition-colors"
-          >
-            Sign in with Google
-          </button>
-        </div>
-      )}
-
-      {/* Primary Hero Card: Calorie Progress + Macro Breakdown */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-        <div className="lg:col-span-7 bg-white rounded-3xl p-6 shadow-[0_2px_18px_rgba(28,25,23,0.04)] border border-black/[0.04] flex flex-col sm:flex-row items-center gap-6 justify-between">
-          <div className="shrink-0">
-            <CalorieRing consumed={totals.calories} goal={profile.calorieGoal} />
-          </div>
-
-          <div className="flex-1 w-full space-y-5">
-            <div className="grid grid-cols-3 gap-3 border-b border-black/[0.06] pb-4">
-              <div>
-                <div className="text-xs text-[#9A9288]">Consumed</div>
-                <div className="text-lg font-semibold tabular-nums text-[#1C1917] mt-0.5">
-                  {totals.calories.toLocaleString()}
-                </div>
-                <div className="text-[11px] text-[#6B655E]">kcal</div>
-              </div>
-              <div>
-                <div className="text-xs text-[#9A9288]">Goal</div>
-                <div className="text-lg font-semibold tabular-nums text-[#1C1917] mt-0.5">
-                  {profile.calorieGoal.toLocaleString()}
-                </div>
-                <div className="text-[11px] text-[#6B655E]">kcal</div>
-              </div>
-              <div>
-                <div className="text-xs text-[#9A9288]">Remaining</div>
-                <div className="text-lg font-semibold tabular-nums text-[#D27E58] mt-0.5">
-                  {Math.max(0, profile.calorieGoal - totals.calories).toLocaleString()}
-                </div>
-                <div className="text-[11px] text-[#6B655E]">kcal</div>
-              </div>
-            </div>
-
-            <div className="space-y-3">
-              <MacroBar label="Protein" value={totals.protein} goal={profile.proteinGoal} color="#5D8B74" />
-              <MacroBar label="Carbs" value={totals.carbs} goal={profile.carbsGoal} color="#D99B52" />
-              <MacroBar label="Fat" value={totals.fat} goal={profile.fatGoal} color="#E69A76" />
-              <MacroBar label="Fiber" value={totals.fiber} goal={profile.fiberGoal} color="#7C8A9E" />
-            </div>
-          </div>
-        </div>
-
-        {/* Quick Actions & Hydration Card */}
-        <div className="lg:col-span-5 flex flex-col justify-between gap-4 bg-[#F2ECE3] rounded-3xl p-6">
-          <div>
-            <div className="flex items-center justify-between">
-              <div>
-                <h2 className="font-serif text-xl font-medium text-[#1C1917]">Hydration & Quick Log</h2>
-                <p className="text-xs text-[#6B655E] mt-0.5 tabular-nums">
-                  {waterMl} ml · Goal {profile.waterGoalMl} ml
-                </p>
-              </div>
-              <Droplets className="w-5 h-5 text-[#5D8B74]" />
-            </div>
-
-            <div className="w-full h-2.5 bg-white/80 rounded-full overflow-hidden mt-4">
-              <div
-                className="h-full bg-[#5D8B74] rounded-full transition-all duration-300"
-                style={{ width: `${Math.min(100, Math.round((waterMl / Math.max(1, profile.waterGoalMl)) * 100))}%` }}
+          {showDatePicker && (
+            <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 bg-white rounded-2xl p-3 shadow-xl border border-black/10 z-30 flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => shiftDate(-1)}
+                className="w-8 h-8 rounded-full bg-[#FAF7F2] flex items-center justify-center text-[#18181B] hover:bg-[#F2ECE3]"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <input
+                type="date"
+                value={selectedDateKey}
+                onChange={(e) => {
+                  if (e.target.value) {
+                    setSelectedDateKey(e.target.value);
+                    setShowDatePicker(false);
+                  }
+                }}
+                className="text-xs font-semibold text-[#18181B] bg-transparent focus:outline-none"
               />
+              <button
+                type="button"
+                onClick={() => shiftDate(1)}
+                className="w-8 h-8 rounded-full bg-[#FAF7F2] flex items-center justify-center text-[#18181B] hover:bg-[#F2ECE3]"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
             </div>
-
-            <div className="flex items-center gap-2 mt-3">
-              {[250, 500].map((ml) => (
-                <button
-                  key={ml}
-                  type="button"
-                  onClick={() => updateWaterOrWeight(selectedDateKey, { waterMl: waterMl + ml })}
-                  className="flex-1 min-h-[40px] py-2 px-3 rounded-xl bg-white text-xs font-medium text-[#1C1917] hover:bg-white/80 transition-colors tabular-nums"
-                >
-                  + {ml} ml
-                </button>
-              ))}
-              {waterMl > 0 && (
-                <button
-                  type="button"
-                  onClick={() => updateWaterOrWeight(selectedDateKey, { waterMl: Math.max(0, waterMl - 250) })}
-                  className="min-h-[40px] px-3 py-2 rounded-xl bg-white/60 text-xs font-medium text-[#6B655E] hover:bg-white transition-colors"
-                >
-                  - 250
-                </button>
-              )}
-            </div>
-          </div>
-
-          <div className="pt-4 border-t border-black/[0.06] flex items-center gap-2.5">
-            <button
-              type="button"
-              onClick={() => onOpenSearch()}
-              className="flex-1 min-h-[44px] py-2.5 px-4 rounded-xl bg-[#1C1917] text-white text-sm font-medium inline-flex items-center justify-center gap-2 hover:bg-black transition-colors"
-            >
-              <Plus className="w-4 h-4" />
-              Add food
-            </button>
-            <button
-              type="button"
-              onClick={onOpenDiary}
-              className="min-h-[44px] py-2.5 px-4 rounded-xl bg-white text-[#1C1917] text-sm font-medium hover:bg-white/80 transition-colors"
-            >
-              Full diary
-            </button>
-          </div>
+          )}
         </div>
+
+        {/* Right: Notification Bell with unread dot */}
+        <button
+          type="button"
+          onClick={onOpenMobileTransfer}
+          aria-label="Mobile transfer and alerts"
+          className="relative w-10 h-10 rounded-full bg-white shadow-xs border border-black/[0.06] flex items-center justify-center text-[#18181B] hover:bg-[#F2ECE3] active:scale-95 transition-all"
+        >
+          <Bell className="w-5 h-5" />
+          <span className="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-[#FF6A3D] ring-2 ring-white" />
+        </button>
       </div>
 
-      {/* Meal Sections */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-        {MEAL_SECTIONS.map((section) => {
-          const items = dayMeals.filter((m) => m.mealType === section.key);
-          const sectionCalories = items.reduce((sum, item) => sum + item.calories, 0);
+      {/* Hero Calorie Arc Gauge (240 degree Speedo Gauge matching Video) */}
+      <div className="bg-white rounded-[32px] p-5 shadow-xs border border-black/[0.04]">
+        <CalorieArcGauge
+          consumed={totalCalories}
+          goal={profile.calorieGoal || 2000}
+          dateLabel={formattedDateLabel}
+          size={290}
+        />
+      </div>
 
-          return (
-            <section
-              key={section.key}
-              className="bg-white rounded-3xl p-5 shadow-[0_2px_16px_rgba(28,25,23,0.03)] border border-black/[0.04]"
-            >
-              <div className="flex items-center justify-between mb-4">
-                <div>
-                  <h2 className="font-serif text-lg font-medium text-[#1C1917]">{section.label}</h2>
-                  <p className="text-xs text-[#9A9288] tabular-nums">
-                    {items.length > 0 ? `${sectionCalories} kcal · ${items.length} item${items.length > 1 ? 's' : ''}` : section.hint}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => onOpenSearch(section.key)}
-                  aria-label={`Add food to ${section.label}`}
-                  className="min-h-[40px] min-w-[40px] px-3 rounded-xl bg-[#F2ECE3] hover:bg-[#F9EAE1] text-[#1C1917] text-xs font-medium inline-flex items-center gap-1 transition-colors"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                  Add
-                </button>
-              </div>
+      {/* Logged Meals List matching Video */}
+      <div className="space-y-3.5">
+        <div className="flex items-center justify-between px-1">
+          <h2 className="text-base font-bold text-[#18181B]">Today's Meals</h2>
+          <button
+            type="button"
+            onClick={() => onOpenSearch()}
+            className="text-xs font-semibold text-[#FF6A3D] hover:underline inline-flex items-center gap-1"
+          >
+            <Plus className="w-3.5 h-3.5" /> Log meal
+          </button>
+        </div>
 
-              {items.length === 0 ? (
-                <div className="rounded-2xl bg-[#FAF7F2] px-4 py-5 text-center">
-                  <p className="text-xs text-[#9A9288]">Nothing logged for {section.label.toLowerCase()} yet.</p>
-                </div>
-              ) : (
-                <div className="divide-y divide-black/[0.05]">
-                  {items.map((item) => (
-                    <div key={item.id} className="py-3 first:pt-0 last:pb-0 flex items-center gap-3.5">
+        {dayMeals.length === 0 ? (
+          <div className="bg-white rounded-3xl p-6 text-center shadow-xs border border-black/[0.04] space-y-3">
+            <p className="text-sm font-semibold text-[#18181B]">No meals logged for {formattedDateLabel}</p>
+            <p className="text-xs text-[#8E877F] max-w-xs mx-auto">
+              Scan your plate with AI or search recipes to start tracking calories.
+            </p>
+            <div className="flex justify-center gap-2 pt-1">
+              <button
+                type="button"
+                onClick={onOpenScanner}
+                className="px-4 py-2 rounded-full bg-[#FF6A3D] text-white text-xs font-semibold shadow-xs hover:bg-[#E9592C] transition-colors"
+              >
+                Scan with AI
+              </button>
+              <button
+                type="button"
+                onClick={() => onOpenSearch()}
+                className="px-4 py-2 rounded-full bg-[#F2ECE3] text-[#18181B] text-xs font-semibold hover:bg-[#EAE2D7] transition-colors"
+              >
+                Search Foods
+              </button>
+            </div>
+          </div>
+        ) : (
+          dayMeals.map((meal) => {
+            const goalFraction = profile.calorieGoal ? Math.round((meal.calories / profile.calorieGoal) * 100) : 0;
+            const timeString = meal.timeLabel || (meal as any).time || DEFAULT_MEAL_TIMES[meal.mealType] || '12:00 pm';
+            const dishTitle = meal.name || (meal as any).dishName || 'Nutritious Meal';
+
+            return (
+              <div
+                key={meal.id}
+                className="bg-white rounded-[26px] p-4 shadow-xs border border-black/[0.04] transition-all hover:shadow-sm"
+              >
+                {/* Top Row: Thumbnail + Title/Time + Calories/% of goal */}
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <div className="w-13 h-13 rounded-2xl overflow-hidden bg-[#FAF7F2] shrink-0 border border-black/[0.05]">
                       <FoodImage
-                        src={item.imageUrl}
-                        alt={item.name}
-                        className="w-14 h-14 rounded-2xl shrink-0"
+                        src={meal.imageUrl}
+                        alt={dishTitle}
+                        className="w-full h-full object-cover"
                       />
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-baseline justify-between gap-2">
-                          <h3 className="text-sm font-medium text-[#1C1917] truncate">{item.name}</h3>
-                          <span className="text-sm font-semibold tabular-nums text-[#1C1917] shrink-0">
-                            {item.calories} kcal
-                          </span>
-                        </div>
-                        <div className="text-xs text-[#9A9288] mt-0.5 truncate tabular-nums">
-                          {item.timeLabel || 'Logged'} · {item.portionLabel || `${item.weightGrams}g`}
-                        </div>
-                        <div className="text-[11px] text-[#6B655E] mt-1 tabular-nums">
-                          P {item.protein}g · C {item.carbs}g · F {item.fat}g
-                        </div>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => setEditingMeal(item)}
-                        aria-label={`Edit ${item.name}`}
-                        className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl text-[#6B655E] hover:bg-[#F2ECE3] hover:text-[#1C1917] transition-colors shrink-0"
-                      >
-                        <Pencil className="w-4 h-4" />
-                      </button>
                     </div>
-                  ))}
+                    <div>
+                      <h3 className="text-[16px] font-bold text-[#18181B] capitalize leading-snug">
+                        {meal.mealType}
+                      </h3>
+                      <p className="text-[12px] font-medium text-[#9E978F] mt-0.5">
+                        {timeString} · <span className="text-[#18181B] font-semibold">{dishTitle}</span>
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="text-right shrink-0">
+                    <p className="text-[17px] font-extrabold text-[#18181B] tabular-nums leading-snug">
+                      {meal.calories} <span className="text-xs font-medium text-[#8E877F]">kcal</span>
+                    </p>
+                    <p className="text-[11px] font-medium text-[#9E978F] mt-0.5">
+                      {goalFraction}% of goal
+                    </p>
+                  </div>
                 </div>
-              )}
-            </section>
-          );
-        })}
+
+                {/* Bottom Row: Macro breakdown pills matching Video */}
+                <div className="mt-3.5 pt-3 border-t border-black/[0.04] flex items-center justify-between gap-1">
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    {/* Protein */}
+                    <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FAF7F2] border border-[#EBE6DE] text-[11px] font-semibold text-[#18181B]">
+                      <span className="w-2 h-2 rounded-full bg-[#B85C38]" />
+                      <span>Protein {meal.protein}g</span>
+                    </div>
+
+                    {/* Carbs */}
+                    <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FAF7F2] border border-[#EBE6DE] text-[11px] font-semibold text-[#18181B]">
+                      <span className="w-2 h-2 rounded-full bg-[#FF8C38]" />
+                      <span>Carbs {meal.carbs}g</span>
+                    </div>
+
+                    {/* Fat */}
+                    <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FAF7F2] border border-[#EBE6DE] text-[11px] font-semibold text-[#18181B]">
+                      <span className="w-2 h-2 rounded-full bg-[#E5B235]" />
+                      <span>Fat {meal.fat}g</span>
+                    </div>
+                  </div>
+
+                  {/* Edit action */}
+                  <button
+                    type="button"
+                    onClick={() => setEditingMeal(meal)}
+                    aria-label={`Edit ${dishTitle}`}
+                    className="w-7 h-7 rounded-full bg-[#F2ECE3] hover:bg-[#EAE2D7] text-[#18181B] flex items-center justify-center transition-colors shrink-0"
+                  >
+                    <Pencil className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+            );
+          })
+        )}
       </div>
 
+      {/* Edit Modal */}
       {editingMeal && (
         <EditMealModal
           meal={editingMeal}
           onClose={() => setEditingMeal(null)}
-          onSave={updateMeal}
-          onDelete={deleteMeal}
+          onSave={async (mealId, updates) => {
+            await updateMeal(mealId, updates);
+            setEditingMeal(null);
+          }}
+          onDelete={async (mealId) => {
+            await deleteMeal(mealId);
+            setEditingMeal(null);
+          }}
         />
       )}
-    </div>
-  );
-}
-
-function MacroBar({
-  label,
-  value,
-  goal,
-  color,
-}: {
-  label: string;
-  value: number;
-  goal: number;
-  color: string;
-}) {
-  const pct = Math.min(100, Math.round((value / Math.max(1, goal)) * 100));
-  return (
-    <div>
-      <div className="flex items-center justify-between text-xs mb-1">
-        <span className="font-medium text-[#1C1917]">{label}</span>
-        <span className="text-[#6B655E] tabular-nums">
-          {value}g / {goal}g
-        </span>
-      </div>
-      <div className="w-full h-2 rounded-full bg-[#F2ECE3] overflow-hidden">
-        <div
-          className="h-full rounded-full transition-all duration-300"
-          style={{ width: `${pct}%`, backgroundColor: color }}
-        />
-      </div>
     </div>
   );
 }

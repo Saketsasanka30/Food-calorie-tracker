@@ -21,14 +21,16 @@ function Tabs() {
     <Tab.Navigator
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: COLORS.peachDeep,
-        tabBarInactiveTintColor: COLORS.inkMuted,
+        tabBarActiveTintColor: '#FFFFFF',
+        tabBarInactiveTintColor: '#8E8E93',
         tabBarStyle: {
-          backgroundColor: COLORS.cream,
-          borderTopColor: COLORS.border,
-          height: 60 + bottomPad,
+          backgroundColor: '#18181B',
+          borderTopColor: 'rgba(255,255,255,0.08)',
+          height: 62 + bottomPad,
           paddingBottom: bottomPad,
-          paddingTop: 6,
+          paddingTop: 8,
+          borderTopLeftRadius: 24,
+          borderTopRightRadius: 24,
         },
         tabBarLabelStyle: {
           fontSize: rs(10),
@@ -94,17 +96,19 @@ export default function App() {
 
 const styles = StyleSheet.create({
   scanFab: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: COLORS.peach,
+    width: 50,
+    height: 50,
+    borderRadius: 25,
+    backgroundColor: '#FF6A3D',
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: -16,
-    elevation: 4,
-    shadowColor: COLORS.peachDeep,
-    shadowOpacity: 0.3,
-    shadowRadius: 6,
-    shadowOffset: { width: 0, height: 3 },
+    elevation: 8,
+    borderWidth: 3,
+    borderColor: '#18181B',
+    shadowColor: '#FF6A3D',
+    shadowOpacity: 0.45,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 4 },
   },
 });

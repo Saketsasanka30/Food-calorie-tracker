@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { Check, LogOut, Sparkles } from 'lucide-react';
+import { Check, KeyRound, LogOut, Smartphone, Sparkles } from 'lucide-react';
 import { useNutrition } from '../context/NutritionContext.tsx';
 import { calculatePersonalizedTargets } from '../shared/nutritionEngine.ts';
 import type { ActivityLevel, DietaryPreference, GoalType } from '../shared/types.ts';
+import { ApiKeysModal } from './ApiKeysModal.tsx';
+import { MobileTransferModal } from './MobileTransferModal.tsx';
 
 export function ProfileSettings() {
   const { user, profile, isDemoMode, signIn, signOut, updateProfile } = useNutrition();
@@ -23,6 +25,8 @@ export function ProfileSettings() {
   const [units, setUnits] = useState<'metric' | 'imperial'>(profile.units);
   const [notificationsEnabled, setNotificationsEnabled] = useState(profile.notificationsEnabled);
   const [saving, setSaving] = useState(false);
+  const [mobileTransferOpen, setMobileTransferOpen] = useState(false);
+  const [apiKeysOpen, setApiKeysOpen] = useState(false);
 
   useEffect(() => {
     setDisplayName(profile.displayName);
@@ -117,6 +121,33 @@ export function ProfileSettings() {
             Sign out ({user?.email})
           </button>
         )}
+      </div>
+
+      {/* Quick Setup Cards for Mobile Transfer & APIs */}
+      <div className="grid grid-cols-2 gap-3">
+        <button
+          type="button"
+          onClick={() => setMobileTransferOpen(true)}
+          className="p-3.5 bg-white rounded-2xl border border-black/[0.05] shadow-xs text-left hover:shadow-sm transition-all group"
+        >
+          <div className="w-8 h-8 rounded-xl bg-orange-50 text-[#FF6A3D] flex items-center justify-center mb-2 group-hover:scale-105 transition-transform">
+            <Smartphone className="w-4 h-4" />
+          </div>
+          <p className="text-xs font-bold text-[#18181B]">Redmi Note 13 Pro</p>
+          <p className="text-[10px] text-[#8E877F]">Transfer & PWA Install</p>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setApiKeysOpen(true)}
+          className="p-3.5 bg-white rounded-2xl border border-black/[0.05] shadow-xs text-left hover:shadow-sm transition-all group"
+        >
+          <div className="w-8 h-8 rounded-xl bg-gray-100 text-[#18181B] flex items-center justify-center mb-2 group-hover:scale-105 transition-transform">
+            <KeyRound className="w-4 h-4 text-[#FF6A3D]" />
+          </div>
+          <p className="text-xs font-bold text-[#18181B]">API Keys & Public APIs</p>
+          <p className="text-[10px] text-[#8E877F]">OpenFood, USDA, Gemini</p>
+        </button>
       </div>
 
       <form onSubmit={handleSave} className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -365,6 +396,16 @@ export function ProfileSettings() {
           </div>
         </div>
       </form>
+
+      <MobileTransferModal
+        isOpen={mobileTransferOpen}
+        onClose={() => setMobileTransferOpen(false)}
+      />
+
+      <ApiKeysModal
+        isOpen={apiKeysOpen}
+        onClose={() => setApiKeysOpen(false)}
+      />
     </div>
   );
 }
