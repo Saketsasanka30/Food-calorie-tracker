@@ -1,0 +1,42 @@
+{
+  "expo": {
+    "name": "Aahara",
+    "slug": "aahara-indian-nutrition",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "android": {
+      "package": "com.aahara.nutrition",
+      "edgeToEdgeEnabled": true,
+      "adaptiveIcon": {
+        "backgroundColor": "#FAF7F2"
+      },
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.READ_MEDIA_IMAGES"
+      ]
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.aahara.nutrition",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Aahara uses your camera to recognize Indian and international meals and estimate calories.",
+        "NSPhotoLibraryUsageDescription": "Aahara accesses your photo library so you can select meal photos for calorie analysis."
+      }
+    },
+    "plugins": [
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow Aahara to scan your meals and estimate Indian food nutrition."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow Aahara to analyze food photos from your gallery."
+        }
+      ]
+    ]
+  }
+}

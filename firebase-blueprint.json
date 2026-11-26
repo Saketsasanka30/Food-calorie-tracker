@@ -1,0 +1,139 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User biometric profile, dietary preferences, and personalized nutrition targets.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "age": { "type": "integer" },
+        "sex": { "type": "string", "enum": ["female", "male", "other"] },
+        "heightCm": { "type": "number" },
+        "weightKg": { "type": "number" },
+        "goalWeightKg": { "type": "number" },
+        "activityLevel": { "type": "string", "enum": ["sedentary", "light", "moderate", "active", "very_active"] },
+        "goalType": { "type": "string", "enum": ["lose_weight", "maintain", "gain_weight", "improve_nutrition", "increase_protein"] },
+        "dietaryPreference": { "type": "string", "enum": ["vegetarian", "vegan", "eggitarian", "non_vegetarian"] },
+        "allergies": { "type": "array", "description": "Up to 15 allergen labels" },
+        "calorieGoal": { "type": "integer" },
+        "proteinGoal": { "type": "integer" },
+        "carbsGoal": { "type": "integer" },
+        "fatGoal": { "type": "integer" },
+        "fiberGoal": { "type": "integer" },
+        "waterGoalMl": { "type": "integer" },
+        "units": { "type": "string", "enum": ["metric", "imperial"] },
+        "notificationsEnabled": { "type": "boolean" },
+        "onboardingCompleted": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "calorieGoal", "proteinGoal", "createdAt", "updatedAt"]
+    },
+    "MealEntry": {
+      "title": "MealEntry",
+      "description": "A logged food item in a user's daily nutrition diary.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "dateKey": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "mealType": { "type": "string", "enum": ["breakfast", "lunch", "dinner", "snacks"] },
+        "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "indianCategory": { "type": "string", "maxLength": 80 },
+        "cuisine": { "type": "string", "maxLength": 80 },
+        "portionLabel": { "type": "string", "maxLength": 80 },
+        "unit": { "type": "string", "enum": ["g", "ml", "serving", "piece", "cup", "plate", "bowl", "katori", "tbsp", "tsp"] },
+        "quantity": { "type": "number" },
+        "weightGrams": { "type": "number" },
+        "calories": { "type": "number" },
+        "protein": { "type": "number" },
+        "carbs": { "type": "number" },
+        "fat": { "type": "number" },
+        "fiber": { "type": "number" },
+        "sugar": { "type": "number" },
+        "sodiumMg": { "type": "number" },
+        "confidence": { "type": "number" },
+        "ingredients": { "type": "array", "description": "Up to 20 ingredient names" },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "source": { "type": "string", "enum": ["ai_scan", "database", "recipe", "manual", "open_food_facts"] },
+        "timeLabel": { "type": "string", "maxLength": 20 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "dateKey", "mealType", "name", "unit", "quantity", "weightGrams", "calories", "protein", "carbs", "fat", "fiber", "source", "createdAt", "updatedAt"]
+    },
+    "ScanRecord": {
+      "title": "ScanRecord",
+      "description": "Metadata summary of an AI food scan performed by the user.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "dishTitle": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "cuisine": { "type": "string", "maxLength": 80 },
+        "totalCalories": { "type": "number" },
+        "componentsCount": { "type": "integer" },
+        "confidence": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "dishTitle", "totalCalories", "componentsCount", "confidence", "createdAt"]
+    },
+    "FavoriteItem": {
+      "title": "FavoriteItem",
+      "description": "Saved Indian recipe or food item.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "itemType": { "type": "string", "enum": ["recipe", "food"] },
+        "itemId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "calories": { "type": "number" },
+        "protein": { "type": "number" },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "itemType", "itemId", "title", "calories", "protein", "createdAt"]
+    },
+    "DailyMetricLog": {
+      "title": "DailyMetricLog",
+      "description": "Daily weight and water intake check-in for a specific date.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "dateKey": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "weightKg": { "type": "number" },
+        "waterMl": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "dateKey", "waterMl", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user nutrition profile and targets, readable and writable only by the owner."
+    },
+    "/users/{userId}/meals/{mealId}": {
+      "schema": { "$ref": "#/entities/MealEntry" },
+      "description": "User's food diary entries grouped by date and meal category."
+    },
+    "/users/{userId}/scans/{scanId}": {
+      "schema": { "$ref": "#/entities/ScanRecord" },
+      "description": "User's AI food recognition scan summaries."
+    },
+    "/users/{userId}/favorites/{favId}": {
+      "schema": { "$ref": "#/entities/FavoriteItem" },
+      "description": "User's saved recipes and favorite foods."
+    },
+    "/users/{userId}/dailyMetrics/{dateKey}": {
+      "schema": { "$ref": "#/entities/DailyMetricLog" },
+      "description": "User's daily water and weight logs keyed by YYYY-MM-DD."
+    }
+  }
+}

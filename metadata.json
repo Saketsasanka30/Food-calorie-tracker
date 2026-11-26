@@ -1,0 +1,6 @@
+{
+  "name": "Aahara — Indian Food AI & Calorie Tracker",
+  "description": "AI-powered Indian food scanner, multi-dish calorie & macro tracker, personalized nutrition planner, and recipe explorer.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
