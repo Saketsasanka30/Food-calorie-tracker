@@ -8,6 +8,7 @@ import {
   X,
 } from 'lucide-react';
 import { useNutrition } from '../context/NutritionContext.tsx';
+import { lookupBarcodeApi, searchFoodsApi } from '../shared/apiClient.ts';
 import { INDIAN_FOOD_DATABASE, searchIndianFoods } from '../shared/indianFoodDatabase.ts';
 import {
   calculateNutritionFromPer100g,
@@ -86,20 +87,17 @@ export function FoodSearch({ initialMealType = 'lunch', onFoodLogged }: FoodSear
       setLoadingExternal(true);
       setExternalNote(null);
       try {
-        const res = await fetch(
-          `/api/foods/search?q=${encodeURIComponent(query.trim())}&external=true`,
-        );
-        const json = await res.json();
+        const json = await searchFoodsApi(query, category, true);
         setExternalResults(json.externalResults ?? []);
         setExternalNote(json.externalSourceNote ?? null);
       } catch {
-        setExternalNote('Could not reach Open Food Facts / USDA right now.');
+        setExternalNote('Showing local offline database results.');
       } finally {
         setLoadingExternal(false);
       }
     }, 400);
     return () => clearTimeout(timer);
-  }, [query, searchExternal]);
+  }, [query, category, searchExternal]);
 
   const handleOpenFood = (item: FoodDatabaseItem) => {
     if (query.trim()) addRecentSearch(query.trim());
@@ -115,15 +113,14 @@ export function FoodSearch({ initialMealType = 'lunch', onFoodLogged }: FoodSear
     setBarcodeLoading(true);
     setBarcodeError(null);
     try {
-      const res = await fetch(`/api/foods/barcode/${encodeURIComponent(barcodeInput.trim())}`);
-      const json = await res.json();
-      if (!res.ok || !json.item) {
-        setBarcodeError(json.error || 'Barcode product not found.');
+      const item = await lookupBarcodeApi(barcodeInput);
+      if (!item) {
+        setBarcodeError('Barcode product not found in database.');
       } else {
-        handleOpenFood(json.item as FoodDatabaseItem);
+        handleOpenFood(item);
       }
     } catch {
-      setBarcodeError('Unable to reach Open Food Facts barcode service.');
+      setBarcodeError('Unable to reach barcode service.');
     } finally {
       setBarcodeLoading(false);
     }

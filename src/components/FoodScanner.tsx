@@ -13,6 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import { useNutrition } from '../context/NutritionContext.tsx';
+import { analyzeFoodApi } from '../shared/apiClient.ts';
 import type { FoodUnit, MealType, ScanComponent } from '../shared/types.ts';
 
 interface FoodScannerProps {
@@ -159,13 +160,7 @@ export function FoodScanner({ onAddedToDiary }: FoodScannerProps) {
   const analyzeImagePayload = async (dataUrl: string) => {
     setAnalyzing(true);
     try {
-      const base64 = dataUrl.split(',')[1];
-      const res = await fetch('/api/ai/analyze-food', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ imageBase64: base64, mimeType: 'image/jpeg' }),
-      });
-      const data = await res.json();
+      const data = await analyzeFoodApi(dataUrl, 'Analyzed Food');
       if (data.components && data.components.length > 0) {
         const newPins: DetectedPin[] = data.components.map((c: ScanComponent, idx: number) => ({
           id: `pin_${idx}`,

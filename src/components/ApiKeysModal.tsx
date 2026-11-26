@@ -23,6 +23,9 @@ export function ApiKeysModal({ isOpen, onClose }: ApiKeysModalProps) {
   const [usdaKey, setUsdaKey] = useState(
     () => localStorage.getItem('user_usda_api_key') || 'DEMO_KEY',
   );
+  const [backendUrl, setBackendUrl] = useState(
+    () => localStorage.getItem('user_backend_url') || '',
+  );
   const [saved, setSaved] = useState(false);
   const [testResult, setTestResult] = useState<string | null>(null);
   const [testing, setTesting] = useState(false);
@@ -38,6 +41,12 @@ export function ApiKeysModal({ isOpen, onClose }: ApiKeysModalProps) {
 
     if (usdaKey.trim()) {
       localStorage.setItem('user_usda_api_key', usdaKey.trim());
+    }
+
+    if (backendUrl.trim()) {
+      localStorage.setItem('user_backend_url', backendUrl.trim().replace(/\/$/, ''));
+    } else {
+      localStorage.removeItem('user_backend_url');
     }
 
     setSaved(true);
@@ -170,6 +179,20 @@ export function ApiKeysModal({ isOpen, onClose }: ApiKeysModalProps) {
             />
             <p className="text-[10px] text-[#8E877F] mt-1">
               Note: The app also includes an onboard smart nutrition vision engine that recognizes dishes automatically even without a key!
+            </p>
+          </label>
+
+          <label className="block pt-2 border-t border-black/[0.06]">
+            <span className="text-xs font-bold text-[#18181B] block mb-1">Deployed Backend URL (Optional)</span>
+            <input
+              type="url"
+              value={backendUrl}
+              onChange={(e) => setBackendUrl(e.target.value)}
+              placeholder="e.g. https://your-aahara-backend.onrender.com"
+              className="w-full px-3 py-2 text-xs rounded-xl bg-white border border-black/10 focus:outline-none focus:ring-2 focus:ring-[#FF6A3D]"
+            />
+            <p className="text-[10px] text-[#8E877F] mt-1">
+              Leave blank for standalone mode (uses onboard database + direct APIs).
             </p>
           </label>
         </div>
